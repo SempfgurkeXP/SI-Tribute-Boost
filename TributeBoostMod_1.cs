@@ -6,7 +6,8 @@ using HarmonyLib;
 using LoG;
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(TributeBoost.TributeBoostMod), "Tribute Boost", "0.1.0", "Marvin")]
+[assembly: MelonInfo(typeof(TributeBoost.TributeBoostMod), "Tribute Boost", "0.1.0", "SempfgurkeXP",
+    "https://github.com/SempfgurkeXP/SI-Tribute-Boost")]
 [assembly: MelonGame(null, null)]
 
 namespace TributeBoost

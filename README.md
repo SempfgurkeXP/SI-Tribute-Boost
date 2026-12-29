@@ -76,7 +76,7 @@ If the game folder contains a `Mods` directory, the built DLL is copied there au
 
 - Game by League of Geeks.
 - [MelonLoader](https://github.com/LavaGang/MelonLoader) by LavaGang and [Harmony](https://github.com/pardeike/Harmony) by Andreas Pardeike.
-- Idea, decompiling the game code, testing and design by Marvin.
+- Idea, decompiling the game code, testing and design by SempfgurkeXP.
   The C# code was written with the help of an AI assistant (Claude by Anthropic).
 
 ## Changelog
