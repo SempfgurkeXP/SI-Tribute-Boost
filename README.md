@@ -25,8 +25,9 @@ Everything is configurable, and the bonus applies to every Archfiend that uses t
 1. Install MelonLoader: run the installer from the MelonLoader releases page, select the game's `.exe`
    in the Solium Infernum install folder and install the latest version.
 2. Start the game once. MelonLoader creates a `Mods` folder next to the game executable, then close the game.
-3. Copy `TributeBoost.dll` into that `Mods` folder.
-4. Start the game. The MelonLoader console should show `Tribute Boost v0.1.0` and `geladen: QualityBonus=...`.
+3. Download this mod ([latest version](github.com/SempfgurkeXP/SI-Tribute-Boost/releases/latest))
+4. Copy `TributeBoost.dll` into that `Mods` folder.
+5. Start the game. The MelonLoader console should show `Tribute Boost v0.1.0` and `geladen: QualityBonus=...`.
 
 ## Configuration
 
