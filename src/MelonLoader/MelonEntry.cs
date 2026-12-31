@@ -12,19 +12,19 @@ namespace TributeBoost
         {
             BoostLog.Sink = msg => LoggerInstance.Msg(msg);
 
-            // Einstellungen: UserData\MelonPreferences.cfg, Abschnitt [TributeBoost]
+            // Settings: UserData\MelonPreferences.cfg, section [TributeBoost]
             MelonPreferences_Category cat = MelonPreferences.CreateCategory("TributeBoost");
             BoostSettings.QualityBonus = cat.CreateEntry("QualityBonus", 1,
-                description: "Zusatz auf das Tribute-Qualitaetslevel (gilt fuer Spieler und KI)").Value;
+                description: "Bonus added to the tribute quality level (applies to the player and the AI)").Value;
             BoostSettings.ExtraDraw = cat.CreateEntry("ExtraDraw", 0,
-                description: "Zusaetzliche Tribute-Token, die pro Seek-Tribute-Order angeboten werden").Value;
+                description: "Extra tribute tokens offered per Seek Tribute order").Value;
             BoostSettings.ExtraPick = cat.CreateEntry("ExtraPick", 0,
-                description: "Zusaetzliche Token, die du davon behalten darfst (maximal so viele wie angeboten)").Value;
+                description: "Extra tokens you may keep (never more than are offered)").Value;
             BoostSettings.DebugLog = cat.CreateEntry("DebugLog", false,
-                description: "Loggt, welcher Qualitaets-Eintrag aus den Spieldaten benutzt wird").Value;
+                description: "Logs which quality data entry is used and the base Draw/Keep values").Value;
 
             LoggerInstance.Msg(
-                "geladen: QualityBonus=" + BoostSettings.QualityBonus +
+                "Loaded: QualityBonus=" + BoostSettings.QualityBonus +
                 ", ExtraDraw=" + BoostSettings.ExtraDraw +
                 ", ExtraPick=" + BoostSettings.ExtraPick);
         }

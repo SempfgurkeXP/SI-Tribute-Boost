@@ -11,7 +11,7 @@ namespace TributeBoost
         public const string Guid = "com.sempfgurkexp.soliuminfernum.tributeboost";
     }
 
-    // Werte werden beim Start vom jeweiligen Loader (MelonLoader / BepInEx) aus der Config gelesen.
+    // Values are read from the config by the respective loader (MelonLoader / BepInEx) at startup.
     internal static class BoostSettings
     {
         public static int QualityBonus = 1;

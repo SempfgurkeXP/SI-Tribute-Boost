@@ -7,8 +7,8 @@ using LoG;
 
 namespace TributeBoost
 {
-    // Patch A: Qualitaetslevel erhoehen.
-    // Wirkt auf PlayerState.TributeQuality und damit auf Spieler, KI-Planung und Seek Tribute.
+    // Patch A: raise the quality level.
+    // Affects PlayerState.TributeQuality, and with it the player, AI planning and Seek Tribute.
     [HarmonyPatch(typeof(PlayerState), "CalculateTributeBaseQualityLevel")]
     internal static class Patch_BaseQuality
     {
@@ -43,8 +43,8 @@ namespace TributeBoost
             {
                 string key = __result.Draw + "/" + __result.Pick + "/" + __result.Quality;
                 if (Seen.Add(key))
-                    BoostLog.Info("Seek Tribute vor ExtraDraw/ExtraPick: Draw=" + __result.Draw +
-                                  " Pick=" + __result.Pick + " Quality(inkl. Bonus)=" + __result.Quality);
+                    BoostLog.Info("Seek Tribute before ExtraDraw/ExtraPick: Draw=" + __result.Draw +
+                                  " Pick=" + __result.Pick + " Quality(incl. bonus)=" + __result.Quality);
             }
 
             int extraDraw = BoostSettings.ExtraDraw;
@@ -56,7 +56,7 @@ namespace TributeBoost
         }
     }
 
-    // Nur Diagnose: zeigt, welcher Datensatz fuer welches Level gewaehlt wird.
+    // Diagnostics only: shows which data entry is chosen for which level.
     [HarmonyPatch]
     internal static class Patch_Debug_GetSelection
     {
@@ -87,9 +87,9 @@ namespace TributeBoost
                 if (values.Length > 0) values.Append(", ");
                 values.Append(w.Value.ToString("0.##"));
             }
-            BoostLog.Info("angefragtes Level " + qualityLevel +
-                          " -> Eintrag mit Quality " + __result.TributeQuality +
-                          ", Wertliste: " + values);
+            BoostLog.Info("requested level " + qualityLevel +
+                          " -> entry with quality " + __result.TributeQuality +
+                          ", value list: " + values);
         }
     }
 
@@ -139,10 +139,10 @@ namespace TributeBoost
             return null;
         }
 
-        // Argumente (0-basiert): 0 Container, 1 Icon, 2 Rang-Text, 3 Draw, 4 Keep, 5 Qualitaet, 6 Order-Slot
+        // Arguments (0-based): 0 container, 1 icon, 2 rank text, 3 Draw, 4 Keep, 5 quality, 6 order slot
         private static void Prefix(ref int __3, ref int __4)
         {
-            if (__3 <= 0 && __4 <= 0) return; // Order gerade nicht verfuegbar
+            if (__3 <= 0 && __4 <= 0) return; // order currently not available
 
             int extraDraw = BoostSettings.ExtraDraw;
             int extraPick = BoostSettings.ExtraPick;
