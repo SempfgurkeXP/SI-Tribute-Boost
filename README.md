@@ -1,89 +1,96 @@
 # Tribute Boost for Solium Infernum
 
-A small [MelonLoader](https://github.com/LavaGang/MelonLoader) mod that makes **Seek Tribute** stronger.
-Everything is configurable, and the bonus applies to every Archfiend that uses the shared game logic, so the AI is not left behind.
+A small mod that makes **Seek Tribute** stronger. Everything is configurable, and the bonus applies in the shared game logic, so AI archfiends benefit as well.
+
+It comes in two flavours that share the same code:
+
+* **BepInEx** build, for the Solium Infernum **Community Edition** (BepInEx 5)
+* **MelonLoader** build, for the plain Steam version with [MelonLoader](https://github.com/LavaGang/MelonLoader)
 
 > Unofficial fan mod. Not affiliated with or endorsed by League of Geeks.
+> Use only one mod loader at a time: MelonLoader and BepInEx should not be installed together.
 
 ## Features
 
-- **Tribute Quality bonus**: raises the tribute quality level by a fixed amount.
-  Higher levels use better value tables (about +0.25 resources per token for each level).
-  This also softens the vanilla penalty of -2 quality levels for every later order slot.
-- **Extra Draw**: more tribute tokens are offered per Seek Tribute order.
-- **Extra Keep**: you may keep more of the offered tokens (never more than are offered).
-- The "Draw X, Keep Y" tooltip of the order shows the modified numbers.
-- Does not touch your save files (nothing is written into the game state).
-
-## Requirements
-
-- Solium Infernum (Steam version, Windows)
-- [MelonLoader](https://github.com/LavaGang/MelonLoader/releases) (latest stable release)
+* **Tribute Quality bonus**: raises the tribute quality level by a fixed amount.
+Higher levels use better value tables (about +0.25 resources per token for each level).
+This also softens the vanilla penalty of -2 quality levels for every later order slot.
+* **Extra Draw**: more tribute tokens are offered per Seek Tribute order.
+* **Extra Keep**: you may keep more of the offered tokens (never more than are offered).
+* The "Draw X, Keep Y" tooltip of the order shows the modified numbers.
+* Does not write anything into the game state or your saves.
 
 ## Installation
 
-1. Install MelonLoader: run the installer from the MelonLoader releases page, select the game's `.exe`
-   in the Solium Infernum install folder and install the latest version.
-2. Start the game once. MelonLoader creates a `Mods` folder next to the game executable, then close the game.
-3. Download this mod (https://github.com/SempfgurkeXP/SI-Tribute-Boost/releases/latest)
-4. Copy `TributeBoost.dll` into that `Mods` folder.
-5. Start the game. The MelonLoader console should show `Tribute Boost v0.1.0` and `geladen: QualityBonus=...`.
+### BepInEx / Community Edition
 
-## Configuration
+1. Install the Community Edition (it ships BepInEx; you should have a `BepInEx\\\\plugins` folder).
+2. Copy `TributeBoost.BepInEx.dll` into `BepInEx\\\\plugins\\\\TributeBoost\\\\` (create the folder).
+3. Start the game. `BepInEx\\\\LogOutput.log` should contain `Tribute Boost 0.2.0` and `geladen: QualityBonus=...`.
+4. Settings: `BepInEx\\\\config\\\\com.sempfgurkexp.soliuminfernum.tributeboost.cfg` (created on first start).
 
-The settings file is created when the game is closed for the first time with the mod installed:
+### MelonLoader / Steam version
 
-`<Solium Infernum folder>\UserData\MelonPreferences.cfg` (section `[TributeBoost]`)
+1. Install [MelonLoader](https://github.com/LavaGang/MelonLoader/releases) (latest stable) for the game's `.exe`.
+2. Start the game once so the `Mods` folder exists, then close it.
+3. Copy `TributeBoost.dll` into `Mods`.
+4. Settings: `UserData\\\\MelonPreferences.cfg`, section `\\\[TributeBoost]` (written when the game is closed).
 
-| Setting | Default | Meaning |
-|---|---|---|
-| `QualityBonus` | `1` | Added to the tribute quality level (vanilla maximum is 7; the game seems to cap quality at 10, so +3 is the useful maximum). |
-| `ExtraDraw` | `0` | Extra tokens offered per Seek Tribute order. |
-| `ExtraPick` | `0` | Extra tokens you may keep (limited to the number of tokens offered). |
-| `DebugLog` | `false` | Writes which quality data set is used and the base Draw/Keep values to the console. |
+## Settings
 
-Changes apply after restarting the game. Set everything to `0` to get the vanilla behaviour.
+|Setting|Default|Meaning|
+|-|-|-|
+|`QualityBonus`|`1`|Added to the tribute quality level (vanilla maximum is 7; the game seems to cap quality at 10, so +3 is the useful maximum).|
+|`ExtraDraw`|`0`|Extra tokens offered per Seek Tribute order.|
+|`ExtraPick`|`0`|Extra tokens you may keep (limited to the number of tokens offered).|
+|`DebugLog`|`false`|Logs which quality data set is used and the base Draw/Keep values.|
+
+Changes apply after restarting the game. Set everything to `0` for vanilla behaviour.
 
 ## Notes and known limitations
 
-- Tested against the Steam version as of December 2026. Game updates can break the mod.
-- **Multiplayer is untested.** If the game simulates turns on every client, all players need the same mod and settings.
-  Playing against the AI should be fine.
-- The AI's internal planning still estimates tribute with the vanilla numbers. It receives the bonus when the order is executed, but may value Seek Tribute slightly lower than it should.
-- The mod only patches the tribute logic. It does not add, remove or change any game files.
+* **Single player / Skirmish / games against the AI.** Multiplayer is untested: if the game simulates turns on every client,
+all players need the same mod and settings. The Community Edition has its own version checks, so do not use this mod in
+public or tournament lobbies unless everyone agrees.
+* Game or Community Edition updates can break the mod.
+* The AI's internal planning still estimates tribute with the vanilla numbers. It receives the bonus when the order is executed.
+* The Community Edition already offers a rule for starting with 3 order slots; this mod does not touch order slots.
 
 ## Uninstall
 
-Delete `TributeBoost.dll` from the `Mods` folder.
+Delete the DLL (`BepInEx\\\\plugins\\\\TributeBoost\\\\` or `Mods\\\\TributeBoost.dll`).
 
 ## Build from source
 
-Requirements: .NET SDK (8 or newer), MelonLoader installed in the game folder (it provides `MelonLoader.dll` and `0Harmony.dll`).
+Requirements: .NET SDK (8 or newer) and the game folder with the loader installed (it provides the loader DLLs).
 
 ```
-dotnet build -c Release -p:GameDir="C:\Path\To\Solium Infernum"
+dotnet build src\\\\BepInEx -c Release -p:GameDir="C:\\\\Path\\\\To\\\\Solium Infernum"
+dotnet build src\\\\MelonLoader -c Release -p:GameDir="C:\\\\Path\\\\To\\\\Solium Infernum"
 ```
 
-Instead of the `-p:GameDir` option you can create a `Directory.Build.props` next to the project that sets `GameDir`.
-If the game folder contains a `Mods` directory, the built DLL is copied there automatically.
+Instead of `-p:GameDir` you can create a `Directory.Build.props` in the repository root that sets `GameDir`.
+If the loader's plugin/mod folder exists, the built DLL is copied there automatically.
 
 ## How it works (short)
 
-- `PlayerState.CalculateTributeBaseQualityLevel` is patched with a Harmony postfix to add `QualityBonus`.
-- `DemandTributeUtils.GetDemandTributeParameters` is patched to add `ExtraDraw` / `ExtraPick`.
-- `UIContext.BindTributeDrawUIContext` (UI) is patched so the order tooltip shows the same numbers.
+* `PlayerState.CalculateTributeBaseQualityLevel` gets a Harmony postfix that adds `QualityBonus`.
+* `DemandTributeUtils.GetDemandTributeParameters` gets a postfix that adds `ExtraDraw` / `ExtraPick`.
+* `UIContext.BindTributeDrawUIContext` (UI) gets a prefix so the order tooltip shows the same numbers.
 
 ## Credits and AI disclosure
 
-- Game by League of Geeks.
-- [MelonLoader](https://github.com/LavaGang/MelonLoader) by LavaGang and [Harmony](https://github.com/pardeike/Harmony) by Andreas Pardeike.
-- Idea, decompiling the game code, testing and design by SempfgurkeXP.
-  The C# code was written with the help of an AI assistant (Claude by Anthropic).
+* Game by League of Geeks.
+* [MelonLoader](https://github.com/LavaGang/MelonLoader) (LavaGang), [BepInEx](https://github.com/BepInEx/BepInEx) and [Harmony](https://github.com/pardeike/Harmony) (Andreas Pardeike).
+* Idea, decompiling the game code, testing and design by SempfgurkeXP.
+The C# code was written with the help of an AI assistant (Claude by Anthropic).
 
 ## Changelog
 
-- **0.1.0**: first release (quality bonus, extra draw / keep, tooltip).
+* **0.2.0**: BepInEx build for the Community Edition; code split into shared patches and one entry point per loader.
+* **0.1.0**: first release (MelonLoader): quality bonus, extra draw / keep, tooltip.
 
 ## License
 
 MIT, see `LICENSE`.
+

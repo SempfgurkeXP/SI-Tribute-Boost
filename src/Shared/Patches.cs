@@ -4,41 +4,9 @@ using System.Reflection;
 using System.Text;
 using HarmonyLib;
 using LoG;
-using MelonLoader;
-
-[assembly: MelonInfo(typeof(TributeBoost.TributeBoostMod), "Tribute Boost", "0.1.0", "SempfgurkeXP",
-    "https://github.com/SempfgurkeXP/SI-Tribute-Boost")]
-[assembly: MelonGame(null, null)]
 
 namespace TributeBoost
 {
-    public class TributeBoostMod : MelonMod
-    {
-        // Einstellungen, ueber UserData\MelonPreferences.cfg aenderbar
-        internal static MelonPreferences_Entry<int> QualityBonus;
-        internal static MelonPreferences_Entry<int> ExtraDraw;
-        internal static MelonPreferences_Entry<int> ExtraPick;
-        internal static MelonPreferences_Entry<bool> DebugLog;
-
-        public override void OnInitializeMelon()
-        {
-            MelonPreferences_Category cat = MelonPreferences.CreateCategory("TributeBoost");
-            QualityBonus = cat.CreateEntry("QualityBonus", 1,
-                description: "Zusatz auf das Tribute-Qualitaetslevel (gilt fuer Spieler und KI)");
-            ExtraDraw = cat.CreateEntry("ExtraDraw", 0,
-                description: "Zusaetzliche Tribute-Token, die pro Seek-Tribute-Order angeboten werden");
-            ExtraPick = cat.CreateEntry("ExtraPick", 0,
-                description: "Zusaetzliche Token, die du davon behalten darfst (maximal so viele wie angeboten)");
-            DebugLog = cat.CreateEntry("DebugLog", false,
-                description: "Loggt, welcher Qualitaets-Eintrag aus den Spieldaten benutzt wird");
-
-            LoggerInstance.Msg(
-                "geladen: QualityBonus=" + QualityBonus.Value +
-                ", ExtraDraw=" + ExtraDraw.Value +
-                ", ExtraPick=" + ExtraPick.Value);
-        }
-    }
-
     // Patch A: Qualitaetslevel erhoehen.
     // Wirkt auf PlayerState.TributeQuality und damit auf Spieler, KI-Planung und Seek Tribute.
     [HarmonyPatch(typeof(PlayerState), "CalculateTributeBaseQualityLevel")]
@@ -46,7 +14,7 @@ namespace TributeBoost
     {
         private static void Postfix(ref int __result)
         {
-            __result += TributeBoostMod.QualityBonus.Value;
+            __result += BoostSettings.QualityBonus;
         }
     }
 
@@ -54,6 +22,8 @@ namespace TributeBoost
     [HarmonyPatch]
     internal static class Patch_TributeParameters
     {
+        private static readonly HashSet<string> Seen = new HashSet<string>();
+
         private static MethodBase TargetMethod()
         {
             // Ueberladung (PlayerState, GameDatabase, GameRules)
@@ -65,22 +35,20 @@ namespace TributeBoost
             return null;
         }
 
-        private static readonly HashSet<string> Seen = new HashSet<string>();
-
         private static void Postfix(ref DemandTributeUtils.TributeParameters __result)
         {
             if (!__result.IsAvailable) return;
 
-            if (TributeBoostMod.DebugLog.Value)
+            if (BoostSettings.DebugLog)
             {
                 string key = __result.Draw + "/" + __result.Pick + "/" + __result.Quality;
                 if (Seen.Add(key))
-                    MelonLogger.Msg("Seek Tribute vor ExtraDraw/ExtraPick: Draw=" + __result.Draw +
-                                    " Pick=" + __result.Pick + " Quality(inkl. Bonus)=" + __result.Quality);
+                    BoostLog.Info("Seek Tribute vor ExtraDraw/ExtraPick: Draw=" + __result.Draw +
+                                  " Pick=" + __result.Pick + " Quality(inkl. Bonus)=" + __result.Quality);
             }
 
-            int extraDraw = TributeBoostMod.ExtraDraw.Value;
-            int extraPick = TributeBoostMod.ExtraPick.Value;
+            int extraDraw = BoostSettings.ExtraDraw;
+            int extraPick = BoostSettings.ExtraPick;
             if (extraDraw == 0 && extraPick == 0) return;
 
             __result.Draw += extraDraw;
@@ -108,7 +76,7 @@ namespace TributeBoost
 
         private static void Postfix(TributeQualityStaticData __result, int qualityLevel)
         {
-            if (!TributeBoostMod.DebugLog.Value || __result == null) return;
+            if (!BoostSettings.DebugLog || __result == null) return;
 
             string key = qualityLevel + "->" + __result.TributeQuality;
             if (!Seen.Add(key)) return;
@@ -119,9 +87,9 @@ namespace TributeBoost
                 if (values.Length > 0) values.Append(", ");
                 values.Append(w.Value.ToString("0.##"));
             }
-            MelonLogger.Msg("angefragtes Level " + qualityLevel +
-                            " -> Eintrag mit Quality " + __result.TributeQuality +
-                            ", Wertliste: " + values);
+            BoostLog.Info("angefragtes Level " + qualityLevel +
+                          " -> Eintrag mit Quality " + __result.TributeQuality +
+                          ", Wertliste: " + values);
         }
     }
 
@@ -176,17 +144,17 @@ namespace TributeBoost
         {
             if (__3 <= 0 && __4 <= 0) return; // Order gerade nicht verfuegbar
 
-            int extraDraw = TributeBoostMod.ExtraDraw.Value;
-            int extraPick = TributeBoostMod.ExtraPick.Value;
+            int extraDraw = BoostSettings.ExtraDraw;
+            int extraPick = BoostSettings.ExtraPick;
             if (extraDraw == 0 && extraPick == 0) return;
 
             __3 += extraDraw;
             __4 = Math.Min(__4 + extraPick, __3);
 
-            if (!_logged && TributeBoostMod.DebugLog.Value)
+            if (!_logged && BoostSettings.DebugLog)
             {
                 _logged = true;
-                MelonLogger.Msg("Tooltip-Patch aktiv: Draw=" + __3 + ", Keep=" + __4);
+                BoostLog.Info("Tooltip-Patch aktiv: Draw=" + __3 + ", Keep=" + __4);
             }
         }
     }

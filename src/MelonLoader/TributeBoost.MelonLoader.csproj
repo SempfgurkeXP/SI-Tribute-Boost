@@ -17,6 +17,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Gemeinsamer Code fuer beide Loader -->
+    <Compile Include="..\Shared\*.cs" Link="Shared\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Reference Include="MelonLoader">
       <HintPath>$(MelonDir)MelonLoader.dll</HintPath>
       <Private>false</Private>
@@ -31,7 +36,6 @@
       <HintPath>$(Managed)Newtonsoft.Json.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <!-- Falls der Compiler CS0012 (netstandard) meldet, wird diese Referenz gebraucht -->
     <Reference Include="netstandard" Condition="Exists('$(Managed)netstandard.dll')">
       <HintPath>$(Managed)netstandard.dll</HintPath>
       <Private>false</Private>

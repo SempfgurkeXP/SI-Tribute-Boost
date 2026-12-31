@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>TributeBoost.BepInEx</AssemblyName>
+    <RootNamespace>TributeBoost</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <DebugType>none</DebugType>
+
+    <!-- Spielordner: per Directory.Build.props oder -p:GameDir="..." ueberschreibbar -->
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Solium Infernum\</GameDir>
+    <GameDir>$([MSBuild]::EnsureTrailingSlash('$(GameDir)'))</GameDir>
+    <Managed>$(GameDir)soliuminfernum_Data\Managed\</Managed>
+    <BepInExDir>$(GameDir)BepInEx\core\</BepInExDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Gemeinsamer Code fuer beide Loader -->
+    <Compile Include="..\Shared\*.cs" Link="Shared\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx">
+      <HintPath>$(BepInExDir)BepInEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(BepInExDir)0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(Managed)UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine" Condition="Exists('$(Managed)UnityEngine.dll')">
+      <HintPath>$(Managed)UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- Spiellogik: Game.Simulation plus alle Core*- und LoG*-Assemblies (z.B. Core.StaticData) -->
+    <Reference Include="$(Managed)Game.Simulation.dll;$(Managed)Core*.dll;$(Managed)LoG*.dll" Private="false" />
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>$(Managed)Newtonsoft.Json.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="netstandard" Condition="Exists('$(Managed)netstandard.dll')">
+      <HintPath>$(Managed)netstandard.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Kopiert die fertige DLL nach <Spiel>\BepInEx\plugins\TributeBoost -->
+  <Target Name="CopyToPlugins" AfterTargets="Build" Condition="Exists('$(GameDir)BepInEx\plugins')">
+    <Copy SourceFiles="$(OutputPath)TributeBoost.BepInEx.dll" DestinationFolder="$(GameDir)BepInEx\plugins\TributeBoost" />
+  </Target>
+
+</Project>
